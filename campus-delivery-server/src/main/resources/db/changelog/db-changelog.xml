@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <!-- 用户表 -->
+    <changeSet id="1" author="campus">
+        <createTable tableName="user">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="username" type="varchar(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password" type="varchar(100)" remarks="MD5加密">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_type" type="tinyint" remarks="1-学生 2-商家 3-骑手 4-管理员">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nickname" type="varchar(50)"/>
+            <column name="avatar" type="varchar(255)"/>
+            <column name="status" type="tinyint" defaultValue="1" remarks="1-正常 0-禁用">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="tinyint" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_user_type" tableName="user">
+            <column name="user_type"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 学生表 -->
+    <changeSet id="2" author="campus">
+        <createTable tableName="student">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="student_no" type="varchar(30)" remarks="学号"/>
+            <column name="school" type="varchar(100)"/>
+            <column name="campus" type="varchar(50)"/>
+            <column name="default_address" type="varchar(255)" remarks="默认收货地址"/>
+            <column name="balance" type="decimal(10,2)" defaultValue="0.00" remarks="账户余额">
+                <constraints nullable="false"/>
+            </column>
+            <column name="credit_score" type="int" defaultValue="100" remarks="信用分">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 商家表 -->
+    <changeSet id="3" author="campus">
+        <createTable tableName="merchant">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="merchant_name" type="varchar(100)" remarks="法人姓名"/>
+            <column name="shop_name" type="varchar(100)" remarks="店铺名称">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="varchar(255)" remarks="店铺地址"/>
+            <column name="license_no" type="varchar(50)" remarks="营业执照号"/>
+            <column name="license_image" type="varchar(255)" remarks="营业执照图片"/>
+            <column name="balance" type="decimal(10,2)" defaultValue="0.00" remarks="账户余额">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="tinyint" defaultValue="0" remarks="0-待审核 1-营业 2-休息">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category" type="varchar(50)" remarks="店铺分类"/>
+            <column name="description" type="varchar(500)" remarks="店铺描述"/>
+            <column name="avatar" type="varchar(255)" remarks="店铺头像"/>
+            <column name="rating" type="decimal(3,2)" defaultValue="5.00" remarks="店铺评分">
+                <constraints nullable="false"/>
+            </column>
+            <column name="review_count" type="int" defaultValue="0" remarks="评价数量">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_merchant_status" tableName="merchant">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 骑手表 -->
+    <changeSet id="4" author="campus">
+        <createTable tableName="rider">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="rider_name" type="varchar(50)" remarks="骑手姓名">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_card_no" type="varchar(20)" remarks="身份证号"/>
+            <column name="id_card_image" type="varchar(255)" remarks="身份证图片"/>
+            <column name="vehicle_no" type="varchar(20)" remarks="车牌/电动车编号"/>
+            <column name="balance" type="decimal(10,2)" defaultValue="0.00" remarks="账户余额">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="tinyint" defaultValue="0" remarks="0-待审核 1-接单中 2-休息">
+                <constraints nullable="false"/>
+            </column>
+            <column name="latitude" type="double" remarks="当前位置纬度"/>
+            <column name="longitude" type="double" remarks="当前位置经度"/>
+            <column name="current_location" type="varchar(255)" remarks="当前位置描述"/>
+            <column name="today_orders" type="int" defaultValue="0" remarks="今日配送单数">
+                <constraints nullable="false"/>
+            </column>
+            <column name="today_income" type="decimal(10,2)" defaultValue="0.00" remarks="今日收入">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rating" type="decimal(3,2)" defaultValue="5.00" remarks="评分">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pending_orders" type="int" defaultValue="0" remarks="待接单数">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_rider_status" tableName="rider">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 菜品表 -->
+    <changeSet id="5" author="campus">
+        <createTable tableName="dish">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="merchant_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="varchar(500)"/>
+            <column name="price" type="decimal(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image" type="varchar(255)" remarks="菜品图片"/>
+            <column name="stock" type="int" defaultValue="0" remarks="当前库存">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="tinyint" defaultValue="1" remarks="1-上架 0-下架">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category" type="varchar(50)" remarks="菜品分类"/>
+            <column name="sales" type="int" defaultValue="0" remarks="销量">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="tinyint" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_dish_merchant" tableName="dish">
+            <column name="merchant_id"/>
+        </createIndex>
+        <createIndex indexName="idx_dish_status" tableName="dish">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 订单主表 -->
+    <changeSet id="6" author="campus">
+        <createTable tableName="orders">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="order_no" type="varchar(32)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="merchant_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rider_id" type="bigint" remarks="配送骑手"/>
+            <column name="status" type="tinyint" remarks="0-待支付 1-已支付 2-已接单 3-配送中 4-已完成 5-已取消">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_amount" type="decimal(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="delivery_fee" type="decimal(10,2)" defaultValue="2.00" remarks="配送费">
+                <constraints nullable="false"/>
+            </column>
+            <column name="discount_amount" type="decimal(10,2)" defaultValue="0.00" remarks="优惠金额">
+                <constraints nullable="false"/>
+            </column>
+            <column name="delivery_address" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="geo_hash" type="varchar(20)" remarks="地理编码"/>
+            <column name="remark" type="varchar(255)" remarks="订单备注"/>
+            <column name="pay_type" type="tinyint" remarks="1-微信 2-支付宝 3-余额"/>
+            <column name="pay_time" type="timestamp"/>
+            <column name="accept_time" type="timestamp" remarks="商家接单时间"/>
+            <column name="deliver_time" type="timestamp" remarks="开始配送时间"/>
+            <column name="complete_time" type="timestamp" remarks="完成时间"/>
+            <column name="cancel_time" type="timestamp" remarks="取消时间"/>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="tinyint" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_order_user" tableName="orders">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex indexName="idx_order_merchant" tableName="orders">
+            <column name="merchant_id"/>
+        </createIndex>
+        <createIndex indexName="idx_order_status" tableName="orders">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 订单明细表 -->
+    <changeSet id="7" author="campus">
+        <createTable tableName="order_item">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="order_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dish_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dish_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dish_image" type="varchar(255)"/>
+            <column name="price" type="decimal(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="subtotal" type="decimal(10,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_order_item_order" tableName="order_item">
+            <column name="order_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 配送位置记录表 -->
+    <changeSet id="8" author="campus">
+        <createTable tableName="delivery_location">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="rider_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="latitude" type="double">
+                <constraints nullable="false"/>
+            </column>
+            <column name="longitude" type="double">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="varchar(255)"/>
+            <column name="locate_time" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_location_rider" tableName="delivery_location">
+            <column name="rider_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 购物车表 -->
+    <changeSet id="9" author="campus">
+        <createTable tableName="cart">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dish_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dish_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="varchar(500)"/>
+            <column name="price" type="decimal(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="int" defaultValue="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="tinyint" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_cart_user" tableName="cart">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex indexName="idx_cart_user_dish" tableName="cart">
+            <column name="user_id"/>
+            <column name="dish_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 地址表 -->
+    <changeSet id="10" author="campus">
+        <createTable tableName="address">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="province" type="varchar(50)"/>
+            <column name="city" type="varchar(50)"/>
+            <column name="district" type="varchar(50)"/>
+            <column name="detail" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_default" type="tinyint" defaultValue="0" remarks="1-默认地址">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="tinyint" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_address_user" tableName="address">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
